@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Estimation of Racial Disparities When Race is Not Observed</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Estimation of Racial Disparities When Race
+is Not Observed</h1>
+
+
+
+<p>This document will walk you through how to use <code>birdie</code>.
+First, load in the package.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(birdie)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div>
+<p>For a concrete example, we’ll use some fake voter file data. Our goal
+is to estimate turnout rates by race.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(pseudo_vf)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">print</span>(pseudo_vf)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5,000 × 4</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;    last_name zip   race  turnout</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;    &lt;fct&gt;     &lt;fct&gt; &lt;fct&gt; &lt;fct&gt;  </span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;  1 BEAVER    28748 white yes    </span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;  2 WILLIAMS  28144 black no     </span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;  3 ROSEN     28270 white yes    </span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;  4 SMITH     28677 black yes    </span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;  5 FAY       28748 white no     </span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;  6 CHURCH    28215 white yes    </span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt;  7 JOHNSON   28212 black yes    </span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;  8 SZCZYGIEL &lt;NA&gt;  white yes    </span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt;  9 SUMMERS   28152 black yes    </span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; 10 STARLING  28650 white yes    </span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; # ℹ 4,990 more rows</span></span></code></pre></div>
+<p>You’ll notice that we have a <code>race</code> column in our data.
+That will allow us to check our work once we’re done. For now, we’ll
+generate the <em>true</em> distribution of turnout given race, along
+with the marginal distribution of each variable.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>p_xr <span class="ot">=</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(pseudo_vf<span class="sc">$</span>turnout, pseudo_vf<span class="sc">$</span>race), <span class="at">margin=</span><span class="dv">2</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>p_x <span class="ot">=</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(pseudo_vf<span class="sc">$</span>turnout))</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>p_r <span class="ot">=</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(pseudo_vf<span class="sc">$</span>race))</span></code></pre></div>
+<p>There are two steps to applying the <code>birdie</code>
+methodology:</p>
+<ol style="list-style-type: decimal">
+<li>Generate a first set of individual race probabilities using Bayesian
+Improved Surname Geocoding (<code>bisg()</code>).</li>
+<li>For a specific outcome variable of interest, run a Bayesian
+Instrumental Regression for Disparity Estimation (<code>birdie()</code>)
+model to come up with estimated probabilities conditional on race.</li>
+</ol>
+<div id="generating-bisg-probabilities" class="section level2">
+<h2>Generating BISG probabilities</h2>
+<p>For the first step, you can use any BISG software, including the <a href="https://cran.r-project.org/package=wru"><code>wru</code> R
+package</a>. However, <code>birdie</code> provides its own
+<code>bisg()</code> function to make this easy and very computationally
+efficient. To use <code>bisg()</code>, you provide a formula that labels
+the predictors used. You use <code>nm()</code> to show which variable
+contains last names, which must always be provided. ZIP codes and states
+can be labeled with <code>zip()</code> and <code>state()</code>. Other
+types of geographies can be used as well—just read the documentation for
+<code>bisg()</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>r_probs <span class="ot">=</span> <span class="fu">bisg</span>(<span class="sc">~</span> <span class="fu">nm</span>(last_name) <span class="sc">+</span> <span class="fu">zip</span>(zip), <span class="at">data=</span>pseudo_vf, <span class="at">p_r=</span>p_r)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">print</span>(r_probs)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5,000 × 6</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;    pr_white pr_black  pr_hisp  pr_asian  pr_aian pr_other</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;       &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;  1   0.963   0.00953 0.00121  0.0000659 0.0136    0.0122 </span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;  2   0.104   0.888   0.000799 0.0000399 0.00118   0.00552</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;  3   0.979   0.00903 0.00190  0.00137   0.000899  0.00738</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;  4   0.441   0.546   0.00182  0.0000674 0.00172   0.00948</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;  5   0.986   0.00306 0.00155  0.000147  0.00183   0.00760</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;  6   0.419   0.555   0.00775  0.000553  0.00335   0.0138 </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;  7   0.0776  0.910   0.00332  0.000473  0.00142   0.00756</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;  8   0.990   0.00822 0.00175  0         0         0      </span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;  9   0.602   0.383   0.000779 0.0000580 0.00332   0.0108 </span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; 10   0.807   0.179   0.00130  0.0000955 0.00152   0.0106 </span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; # ℹ 4,990 more rows</span></span></code></pre></div>
+<p>Each row <code>r_probs</code> matches a row in
+<code>pseudo_vf</code>. <strong>It’s important to note that here we are
+assuming that we know the overall racial distribution of our
+population</strong> (registered voters). Because of that, we provide the
+<code>p_r=p_r</code> argument, which gives <code>bisg()</code> the
+overall racial distribution. If you don’t know the overall racial
+distribution in your context (even a guess is better than nothing), then
+you could pass in something like the national distribution of race
+(which is conveniently provided by <code>p_r_natl()</code>).</p>
+<div id="alternative-race-probabilities" class="section level3">
+<h3>Alternative race probabilities</h3>
+<p>Rather than predicting individual race with the standard BISG
+methodology, you may want to use the improved fully Bayesian Surname
+Improved Geocoding (fBISG) of <a href="https://doi.org/10.1126/sciadv.adc9824">Imai et al. (2022)</a>.
+Compared to standard BISG, fBISG accounts for some of the measurement
+error in the Census counts. This improves the calibration of the
+probabilities (which is important for accurate disparity estimation),
+and also improves accuracy among minority populations.</p>
+<p>To generate fBISG probabilities, <code>birdie</code> provides the
+<code>bisg_me()</code> function, which works just like
+<code>bisg()</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>r_probs_me <span class="ot">=</span> <span class="fu">bisg_me</span>(<span class="sc">~</span> <span class="fu">nm</span>(last_name) <span class="sc">+</span> <span class="fu">zip</span>(zip), <span class="at">data=</span>pseudo_vf, <span class="at">p_r=</span>p_r, <span class="at">iter=</span><span class="dv">2000</span>)</span></code></pre></div>
+<p>Comparing to the standard BISG probabilities, the
+measurement-error-adjusted probabilities are often more calibrated. One
+way to see this is to estimate the marginal distribution of race from
+the probabilities.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">colMeans</span>(r_probs)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt;    pr_white    pr_black     pr_hisp    pr_asian     pr_aian    pr_other </span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; 0.617554707 0.327739008 0.023923009 0.007827558 0.010966363 0.011989354</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="fu">colMeans</span>(r_probs_me)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;  pr_white  pr_black   pr_hisp  pr_asian   pr_aian  pr_other </span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 0.6818252 0.1994923 0.0482508 0.0210178 0.0115279 0.0378860</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co"># actual </span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>p_r</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;  white  black   hisp  asian   aian  other </span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 0.7178 0.2078 0.0338 0.0114 0.0102 0.0190</span></span></code></pre></div>
+<p>The fBISG probabilities are much closer to the actual distribution of
+race in the data than the standard BISG probabilities are.</p>
+</div>
+<div id="why-arent-bisg-probabilities-enough" class="section level3">
+<h3>Why aren’t BISG probabilities enough?</h3>
+<p>At this point, many analyses stop. One can threshold the BISG
+probabilities to produce a single racial prediction for every
+individual. Or one can use the BISG probabilities inside weighted
+averages and weighted regressions.</p>
+<p>For example, we could try to estimate turnout rates by race, using
+the BISG probabilities as weights:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">est_weighted</span>(r_probs, turnout <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data=</span>pseudo_vf)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; Weighted estimator</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; Formula: turnout ~ 1</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;    Data: pseudo_vf</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; Number of obs: 5,000; groups: 1</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; Estimated distribution:</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;     white black  hisp asian  aian other</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; no  0.316 0.334 0.375 0.539 0.488 0.342</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; yes 0.684 0.666 0.625 0.461 0.512 0.658</span></span></code></pre></div>
+<p>However, as discussed in the methodology paper (<a href="https://doi.org/10.1080/01621459.2025.2526695">McCartan et
+al. 2025</a>), <strong>this approach is generally biased</strong>.
+Essentially, it only measures the part of the association between race
+and turnout that is mediated through names and locations. It doesn’t
+properly account for other ways in which race could be associated with
+the outcome. The BIRDiE methodology addresses this problem by relying on
+<strong>a different assumption: that names are independent of outcomes
+(here, turnout) conditional on location and race.</strong> For example,
+among White voters in a particular ZIP code, this assumption would mean
+that voters name Smith and those named Jones are both equally likely to
+vote.</p>
+</div>
+</div>
+<div id="estimating-distributions-by-race" class="section level2">
+<h2>Estimating distributions by race</h2>
+<p>We’re now ready to estimate turnout by race. For this we’ll use the
+<code>birdie()</code> function, and provide it with a formula describing
+our BIRDiE model, including our variable of interest
+<code>turnout</code> and our geography variable <code>zip</code>. We
+provide <code>family=cat_mixed()</code> to indicate that we want to fit
+a Categorical mixed-effects regression model for turnout. Here, we wrap
+<code>zip</code> in the <code>proc_zip()</code> function, which, among
+other things, recodes missing ZIP codes as “Other” so that the model
+doesn’t encounter any missing data. The first argument to
+<code>birdie()</code> is <code>r_probs</code>, the racial probabilities.
+<code>birdie</code> knows how to handle its columns of because they came
+from this package. If you use a different package, the columns may be
+named differently. The <code>prefix</code> parameter to
+<code>birdie()</code> lets you specify the naming convention for your
+probabilities.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>fit <span class="ot">=</span> <span class="fu">birdie</span>(r_probs, turnout <span class="sc">~</span> (<span class="dv">1</span> <span class="sc">|</span> <span class="fu">proc_zip</span>(zip)), <span class="at">data=</span>pseudo_vf, <span class="at">family=</span><span class="fu">cat_mixed</span>())</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; Using default prior for Pr(Y | R):</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; → Prior scale on intercepts: 2.0</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; → Prior scale on fixed effects coefficients: 0.2</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; → Prior mean of random effects standard deviation: 0.10</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; ⠙ EM iterations 6 done (2.8/s) | 2.2s</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; ⠹ EM iterations 17 done (3.8/s) | 4.5s</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; ⠸ EM iterations 46 done (6.2/s) | 7.4s</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; ⠼ EM iterations 128 done (12/s) | 10.4s</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; ⠼ EM iterations 141 done (13/s) | 10.7s</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; This message is displayed once every 8 hours.</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="fu">print</span>(fit)</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt; Categorical mixed-effects BIRDiE model</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt; Formula: turnout ~ (1 | proc_zip(zip))</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt;    Data: pseudo_vf</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; Number of obs: 5,000</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt; Estimated distribution:</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co">#&gt;     white black  hisp asian  aian other</span></span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#&gt; no  0.295 0.357 0.416 0.596 0.611 0.512</span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt; yes 0.705 0.643 0.584 0.404 0.389 0.488</span></span></code></pre></div>
+<div id="types-of-birdie-models" class="section level3">
+<h3>Types of BIRDiE Models</h3>
+<p>The BIRDiE model we just fit is a <em>mixed-effects</em> model. It
+estimates a different relationship between turnout and race in every
+ZIP, but partially pools these estimates towards a common global
+estimate of the turnout-race relationship. <strong>BIRDiE supports three
+other general types of models as well</strong>: the complete-pooling and
+no-pooling categorical regression models, and a Normal linear model
+which can be used for continuous outcome variables (when the true
+regression function is assumed to be additive and linear in the
+covariates). The complete-pooling model uses a formula like
+<code>turnout ~ 1</code> and only estimates a single, global
+relationship between turnout and race. The model therefore assumes that
+turnout has no association with geography, after controlling for race.
+The no-pooling model uses a formula like
+<code>turnout ~ proc_zip(zip)</code>. While this model can be more
+computationally efficient to fit than the mixed-effects model, its
+performance can suffer on smaller datasets like the one used here. We
+recommend the mixed-effects model for general use when the outcome
+variable is discrete.</p>
+</div>
+<div id="extracting-population-and-small-area-estimates" class="section level3">
+<h3>Extracting population and small-area estimates</h3>
+<p>The <code>birdie()</code> function returns an object of class
+<code>birdie</code>, which supports many additional functions. You can
+quickly extract the population turnout-race estimates using
+<code>coef()</code> or <code>tidy()</code>. The former produces a
+matrix, while the latter returns a tidy data frame that may be useful in
+plotting or in downstream analyses.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">tidy</span>(fit)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 × 3</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;    turnout race  estimate</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;   &lt;chr&gt;    &lt;dbl&gt;</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;  1 no      white    0.295</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt;  2 yes     white    0.705</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt;  3 no      black    0.357</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt;  4 yes     black    0.643</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;  5 no      hisp     0.416</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt;  6 yes     hisp     0.584</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt;  7 no      asian    0.596</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt;  8 yes     asian    0.404</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt;  9 no      aian     0.611</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; 10 yes     aian     0.389</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt; 11 no      other    0.512</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co">#&gt; 12 yes     other    0.488</span></span></code></pre></div>
+<p>These estimates are quite close to the true distribution of turnout
+and race for most racial groups:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">coef</span>(fit)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt;         white     black      hisp     asian      aian     other</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; no  0.2947874 0.3567122 0.4159376 0.5960759 0.6110408 0.5121123</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; yes 0.7052126 0.6432878 0.5840624 0.4039241 0.3889592 0.4878877</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>p_xr <span class="co"># Actual</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;      </span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt;           white     black      hisp     asian      aian     other</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt;   no  0.3014767 0.3570741 0.4142012 0.4385965 0.6666667 0.5894737</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt;   yes 0.6985233 0.6429259 0.5857988 0.5614035 0.3333333 0.4105263</span></span></code></pre></div>
+<p>The estimates suffer here for the smaller racial groups, which each
+comprise roughly 1-2% of the sample</p>
+<p>You can also extract estimates by geography (and other covariates, if
+they are present in the model formula) by passing
+<code>subgroup=TRUE</code> to either <code>coef()</code> or
+<code>tidy()</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">tidy</span>(fit, <span class="at">subgroup=</span><span class="cn">TRUE</span>))</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt;   zip   turnout race  estimate</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;chr&gt;   &lt;chr&gt;    &lt;dbl&gt;</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; 1 28748 no      white  0.256  </span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; 2 28748 yes     white  0.744  </span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; 3 28748 no      black  0.996  </span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; 4 28748 yes     black  0.00414</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; 5 28748 no      hisp   0.00843</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; 6 28748 yes     hisp   0.992</span></span></code></pre></div>
+</div>
+<div id="generating-improved-individual-bisg-probabilities" class="section level3">
+<h3>Generating improved individual BISG probabilities</h3>
+<p>In addition to producing estimates for the whole sample and specific
+subgroups, BIRDiE yields improved individual race probabilities. The
+“input” BISG probabilities are for race given surname and location. The
+“output” probabilities from BIRDiE are for race given surname, location,
+and also turnout. When the outcome variable is strongly associated with
+race, these BIRDiE-improved probabilities can be significantly more
+accurate than the standard BISG probabilities.</p>
+<p>Accessing these improved probabilities is simple with the
+<code>fitted()</code> function.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">fitted</span>(fit))</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 6 × 6</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;    pr_white  pr_black   pr_hisp   pr_asian  pr_aian pr_other</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;       &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; 1 0.965     0.0000531 0.00161   0.0000457  0.0178   0.0158  </span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 2 0.0000284 0.999     0.0000381 0.0000230  0.000561 0.000157</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; 3 0.979     0.0208    0.0000406 0.00000290 0.000206 0.000108</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; 4 0.457     0.542     0.0000127 0.00000525 0.00111  0.000208</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; 5 0.986     0.0119    0.0000510 0.000279   0.000177 0.00119 </span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; 6 0.463     0.509     0.00855   0.000596   0.00366  0.0152</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="fu">plot</span>(r_probs<span class="sc">$</span>pr_white, <span class="fu">fitted</span>(fit)<span class="sc">$</span>pr_white, <span class="at">cex=</span><span class="fl">0.1</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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LW95S/rsZz+bvvjFL2YO6JJLLkmrrbZaOuKII8ZxuYn0uccee6THP/7x+Vp//OMf0+abb55uuummiVy77RdZoe03EONvFwYgONttt116ylOekge+8sorp6OPPjqdd955Ce7oPve5T7tuyEZ7wgkn1GOuqirxC+gPA8EB9Yenidd685vfnI466qj0ute9Lj3sYQ/LaT+DYDIffvjh6fjjj0+Pecxj8vLmkEMOSb/+9a/r5p36/vGPf5xe9rKXpYc//OHpoQ99aF4q3XzzzXU7HVx99dVp0003TRCP5zznOenaa69VUbrzzjtzH3A1D37wg9OznvWsdOWVV9blq6yySir7fPazn53e/e5318RnWe6hvlDDwUknnZS4loeDDjpoUd5rXvOa9MY3vrGu9tvf/jYdcMABaY011sj4BL+eyHCPZ5xxRiag4AWA09trr73qPk499dT05Cc/Od3//vdPT33qU9P5559fly3pA0NkwAxiwF7eyghBteaaa1a77757ZTKGvka59957V0YYKpOrVMZVVB/96EcrIwYV/Qma+v79739fbbTRRtVaa61VfeADH6g+8pGPVBtvvHHu6wc/+EFu+qlPfYpPe2VcSmVEovrEJz5RPf3pT69sUlXf+973cp0999yzesQjHlEZV5D7eOYzn1nd6173qn7yk5/k8tNPPz33YbKfasstt6xuuOEGDatOh72HuoMOB8Z95Wt/85vfzDX+/Oc/V0Ykc963vvWtnPeHP/yhesADHlAZwcjnHDP+5z73udUpp5xS2XIr1z/uuOPqq4Dvt7/97RVtqQOOuAcjMrnOscceWy2//PLVi170ourjH/94ZQSuMlladc4559R9LNUDKHnADGIAIsGLfP311w80Ol58Xm5NMhqb8Dj3ddVVV+W+mvqGYCy33HKVJiIVjZupHvKQh1SvfOUrczsRoAMPPDCf8/fLX/6yMiFsdeihh+a8Rz7ykZXJc+ry73//+xVEybikOo8JSb/c36Mf/ejqTW96U3XXXXfV5cPeQ91BhwMIhAmVq/e+9725xte+9rVMXEwgXp188sk579JLL834+9GPfpTPIUBPetKTKgi0AOK+66676jQTaQgQQD3u67TTTsvnd9xxR74mOPfwwhe+sDIO1WctyeNYgtnbMqvAMmb99dcfeHhPfOIT0wYbbFC322abbdJKK62UvvrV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" /><!-- --></p>
+</div>
+<div id="multiple-imputation-from-a-birdie-model" class="section level3">
+<h3>Multiple Imputation from a BIRDiE Model</h3>
+<p>By simulating from the improved BISG probabilities, multiple
+imputations of the missing race assignments can be generated. Each
+imputation can be fed through a downstream analysis, and the results
+combined by mixing posterior draws or via Rubin’s rules.</p>
+<p>For example, suppose we want to estimate the overall turnout rate for
+Black and Hispanic voters combined. One way to do that would be as
+follows.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>race_lbl <span class="ot">=</span> <span class="fu">levels</span>(pseudo_vf<span class="sc">$</span>race)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>calc_bh_turn <span class="ot">=</span> <span class="cf">function</span>(race_imp) {</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>    is_bh <span class="ot">=</span> race_lbl[race_imp] <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;black&quot;</span>, <span class="st">&quot;hisp&quot;</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>    <span class="fu">mean</span>((pseudo_vf<span class="sc">$</span>turnout <span class="sc">==</span> <span class="st">&quot;yes&quot;</span>)[is_bh])</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>}</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>est_birdie <span class="ot">=</span> <span class="fu">simulate</span>(fit, <span class="dv">200</span>) <span class="sc">|&gt;</span> <span class="co"># 200 imputations stored as an integer matrix</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>    <span class="fu">apply</span>(<span class="dv">2</span>, calc_bh_turn) <span class="co"># calculate turnout for each imputation</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="fu">hist</span>(est_birdie)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASAAAAEgCAYAAAAUg66AAAAEDmlDQ1BrQ0dDb2xvclNwYWNlR2VuZXJpY1JHQgAAOI2NVV1oHFUUPpu5syskzoPUpqaSDv41lLRsUtGE2uj+ZbNt3CyTbLRBkMns3Z1pJjPj/KRpKT4UQRDBqOCT4P9bwSchaqvtiy2itFCiBIMo+ND6R6HSFwnruTOzu5O4a73L3PnmnO9+595z7t4LkLgsW5beJQIsGq4t5dPis8fmxMQ6dMF90A190C0rjpUqlSYBG+PCv9rt7yDG3tf2t/f/Z+uuUEcBiN2F2Kw4yiLiZQD+FcWyXYAEQfvICddi+AnEO2ycIOISw7UAVxieD/Cyz5mRMohfRSwoqoz+xNuIB+cj9loEB3Pw2448NaitKSLLRck2q5pOI9O9g/t/tkXda8Tbg0+PszB9FN8DuPaXKnKW4YcQn1Xk3HSIry5ps8UQ/2W5aQnxIwBdu7yFcgrxPsRjVXu8HOh0qao30cArp9SZZxDfg3h1wTzKxu5E/LUxX5wKdX5SnAzmDx4A4OIqLbB69yMesE1pKojLjVdoNsfyiPi45hZmAn3uLWdpOtfQOaVmikEs7ovj8hFWpz7EV6mel0L9Xy23FMYlPYZenAx0yDB1/PX6dledmQjikjkXCxqMJS9WtfFCyH9XtSekEF+2dH+P4tzITduTygGfv58a5VCTH5PtXD7EFZiNyUDBhHnsFTBgE0SQIA9pfFtgo6cKGuhooeilaKH41eDs38Ip+f4At1Rq/sjr6NEwQqb/I/DQqsLvaFUjvAx+eWirddAJZnAj1DFJL0mSg/gcIpPkMBkhoyCSJ8lTZIxk0TpKDjXHliJzZPO50dR5ASNSnzeLvIvod0HG/mdkmOC0z8VKnzcQ2M/Yz2vKldduXjp9bleLu0ZWn7vWc+l0JGcaai10yNrUnXLP/8Jf59ewX+c3Wgz+B34Df+vbVrc16zTMVgp9um9bxEfzPU5kPqUtVWxhs6OiWTVW+gIfywB9uXi7CGcGW/zk98k/kmvJ95IfJn/j3uQ+4c5zn3Kfcd+AyF3gLnJfcl9xH3OfR2rUee80a+6vo7EK5mmXUdyfQlrYLTwoZIU9wsPCZEtP6BWGhAlhL3p2N6sTjRdduwbHsG9kq32sgBepc+xurLPW4T9URpYGJ3ym4+8zA05u44QjST8ZIoVtu3qE7fWmdn5LPdqvgcZz8Ww8BWJ8X3w0PhQ/wnCDGd+LvlHs8dRy6bLLDuKMaZ20tZrqisPJ5ONiCq8yKhYM5cCgKOu66Lsc0aYOtZdo5QCwezI4wm9J/v0X23mlZXOfBjj8Jzv3WrY5D+CsA9D7aMs2gGfjve8ArD6mePZSeCfEYt8CONWDw8FXTxrPqx/r9Vt4biXeANh8vV7/+/16ffMD1N8AuKD/A/8leAvFY9bLAAAAOGVYSWZNTQAqAAAACAABh2kABAAAAAEAAAAaAAAAAAACoAIABAAAAAEAAAEgoAMABAAAAAEAAAEgAAAAAKtAJY0AADJVSURBVHgB7Z0J3E3V+scfU8aMIVNmGUOSIXEVIUqJuiJDkpBIqAx1Cd2bEoooQkVkLiTTNUTGqJDKLDKPmZL2f/3W/e/dPuc95+wzvOec/Tq/9fmc9917zeu71n72Ws9ae61UhjJCQwIkQAJxIJA6DmkySRIgARLQBCiA2BBIgATiRoACKG7omTAJkAAFENsACZBA3AhQAMUNPRMmARKgAGIbIAESiBsBCqC4oWfCJEACFEBsAyRAAnEjQAEUN/RMmARIgAKIbYAESCBuBCiA4oaeCZMACVAAsQ2QAAnEjQAFUNzQM2ESIAEKILYBEiCBuBGgAIobeiZMAiRAAcQ2QAIkEDcCFEBxQ8+ESYAEKIDYBkiABOJGgAIobuiZMAmQAAUQ2wAJkEDcCFAAxQ09EyYBEqAAYhsgARKIGwEKoLihZ8IkQAIUQGwDJEACcSNAARQ39EyYBEiAAohtgARIIG4EKIDihp4JkwAJUACxDZAACcSNAAVQ3NAzYRIgAQogtgESIIG4EaAAiht6JkwCJEABxDZAAiQQNwLXvQA6ffq03HPPPfr36quv+gTdsmVL7f7oo49a7kePHrXCTZw40bIP9eKvv/6S77//PtRg9G8jAIZ9+/aVihUrSq5cuaRatWqydOlSm4/YXe7du1fOnj0bVoK9e/fWbapFixaO4ZOr/ZkJvfHGG1Z7NgxDW9vtwDguRmXmujZHjhwBbf17+OGHfZb1lltu0e4FChSw3Pft22eF69+/v2UfysWaNWuMKlWqGK1atQolGP16ERg8eLBVF2Zdrl692stXdG9///13o1+/fkaGDBmMX375JazE6tWrp8uRL18+x/DJ0f7sibRr185ieO3aNe1kt/vzzz/t3mN2nTYuUi8FJJopUyZ58MEHdU7LlCkTVo7vuusuHa506dJhhWeg/xFYt26dvkibNq1s2rRJsmfPLvnz548pnjfffFOGDBkSszSTo/05ZbZy5cpy6tQp7S1VqlRO3qPiTgHkB2vu3Lll3rx5flxF1BtDDh06JOptIjfffLOgwYRrjh8/LqlTp9bDi0BxIM1ff/1VChcuLKE0GIQpWLCgR9TIN7r5586dkxw5ckjevHk93H3dXLp0STCk9X74Eccff/whN910k69gjnZO5QdnmFKlSulhmGOE/+9BvcZl//79kidPnoD1k5x1GWzeTH8oW7Zs2SRLliymlf7v1P5MzxgOou3ceOONppX+b7YV1bvX7h6O/3/z3HPPCX7+TLD8/IUPyj5mfa04JRTuEOzAgQNG5syZ9W/QoEFW7hHfE088Yai3sdWlVcLAQPcaYWDUW1qHUxWg/cAv4nrnnXeseC5evGh069bNUL0jKx4MAd966y3D7CKbnuH3mWee0d1/xKkEhjF06FDt18yj6Xft2rVWvufPn2+oh1bHX6hQIePkyZPaG8qjehFWuoizSJEixrJly8xoDCV8rXh++OEHo2nTpka6dOl0mKJFixobNmww1MNj1K1b10iTJo0BBmXLljWUvsuKI9BFMOVXeh6dB/WA6XTxH+WtXbt2oKiNy5cvGz169DDUQ2mFU/ojA2zsJpi6hP9mzZpZZQerjBkzGuqlY48qqGv7EGzx4sWGOfRHue6++25j165dVjz+2l+TJk00A6gTlA5Hs0e9qN6ZDnvhwgWjY8eOVlsBA7i1adPGqm+zfXXq1MmqYyWwrLSD5WcFiOBCIgibIoLaBdCdd95pfPbZZ0l+6s2tKycYHRAaPxohhEqFChX0Dw8f7PAwKmWefjhx7/0bPny4ZqZ6Elpgebub92hkdoN70w2NVb0t9T3ya9qb/r/++mvLTvVqrOs77rhDe/niiy8sO9VrM3LmzGndoyHv3LlT+5s9e7ZlD50F0rXHByGI9FF29Qa3/KqelgHhEsgEW/6vvvrKitcsJ/5XrVo1UPTGvffea4XDA4i8IxzqDA++aYKpS/i9//77rfjMfGTNmtWMJuj/pgBCPpAn/EcdmHEqBbuhhkQ6Pn86IDMO1UPS7M2weNnANGzY0IoPdWMK4fTp01v2pgDypwMKlp9OMMI/CSWAzMry999JAB0+fNiqxHHjxlnop06daqjxtIEK3bNnj34DQ1FppqN0SVpxqYYvOkyXLl0sN7yZfvzxRwNKVTVbZ9l/8MEH2u/y5cstO6VT0gJCDXkMKMbN+PHfNHYBBPsRI0bo3syXX36pvbRu3VoLnfvuu89QwyYtMEeOHGnFNWHCBO3PLoDUkMvq3XXu3NnyC8G9e/duAwJFzSRa9ugxBTLBlh/xoieAnhXKgt4i7vFS8WemT59u5QO9ICiPkcfbbrtN22NSACbYuoRf9PTQWzV5L1myRMcJt1CMKTwQT+PGjQ0ImRMnThhdu3a14lYzZTpKJwGEOGrWrKkFKnpCV69e1T1YM481atQwtm/fbqCtvPLKK1b8cA8kgILlF0q5A/n9u+UG8pWC3ew9IMDHm8f7Z1aakwBCZWK4Af94s0B4TJ482fjtt998EjLj9Z4FM7veeOPZu754UMww1atX13HaBc2nn35qpQPhYfaEEMY0dgGERu7PIDwMHi6lYLXSxRAQxi6Ahg0bpu3wx95A1dS4ZT9lyhQrDvSyAplQyo94KlWqpONGj9PJPPbYY9ov6unYsWOWd7uQ3bFjh34wQ6nLf/3rX1b5Ip0FQ32tWLHCyhvqAj0a2Js91WAE0MaNG604cGFvK3gp2o2aSLHyH0gABcvPHnck19f9OiBVqZZR42atNFYV4PEfirpgjBI6ot6E2uv58+flo48+krZt22qlLNamfP75547RYB2Jeotrf0pAiHoIrDDFihUT9ZDp+23btkGqiBJKlrt6g1rXargkashn3fu6UEMVX9aiBISonoyg3EroSq9evSx/SNPb2BXYSv9hOSu9knWtdDPW9ZUrV6xr74tQy+8d3uleCQftRb1kNJ/y5csLfqonaAU9ePCgVtpGWpdWhCFegJXqvVihUJclS5bU96oHbdkHulDDN1GC2cOLPazq4Xq4qV6kx72/m2D5+Qsfqn1CCaBQ4fjyr/Q4MmPGDKlfv76ocbX2godWKWVFKWpl5syZvoJZdvYHGI3I26hxu7by/g9Lb/9Kqewd3OMe09XeRnX39fICNdQSNPzu3bvL6NGjLW94cL2NWvtiWZn5goXSH1n2wV6EWv5g4zX9qWGbvoRgx8yS+cNMGF4S+OEFBBNpXepIwviDvIG93Zjcve3tfuzXKJd3e7DXjf2FgHBnzpyxB/d7HQo/v5GE4JD0CQghcCJ6ReNFL2Xu3Ll6elPNrGih895772kc06ZNk+bNm3ugsfcqMGWvZpxEdbF1TwQrUM3Ghyljc9V0uXLl9FQ7ekWmUcMrUQppfat0B2KujzHdvf/fcMMNHlaY8h0zZoy2e+qpp0TpmfT11q1bLX9mXiyLABf2Bh/Am4dTqOX3CBzEjZqhE6VT08sklGLWWhqApQJ4uO0CMJy6RBbs9RlElpJ4QV7UjJeUKFFCu2HK/Oeff9bX9vpOEtBm4V23cDLjwzV60Go4h0tRkwKCthOMCYVfMPE5+Un6unMKkcDus2bN0g0YCwsHDhwo6BngM4/XXntNzAZh73WYbzOl8BQ1tWkt+lKzL5oi1r+gRwLBs2XLFlHKWYtuhw4d9DU+EzEfdDW9KmoqXws/CCKn5fP24R0iMxs5rvFJg2nGjx9vXopS2lrX0boIpfyh5gG9UBg81Ep3JRgOghPs0WvA4jsIgHDrEnFjXZXSLeIybKOmwPUnHVhXpZTlovRVOi7voZO/BLzrFv7sYXv27Kl7Pej54DOWQMNiexrB8rOHiehaSfPr2tiV0JF+ioFZGShCFXD9UwsC9foN9VbV90oIGevXr7d42tf4KCGilYRwxGyYGgpY8ajGZF0jbkz72o1qTB7u8IP1MHbFounfroS2z9TBHVO85pQ58oNpaJQB8eEe/9WQTEdlV0LPmTPHjN6wT+NjSYNpVI/QyqMahprWPv+HWv5QlNDqQdMzkigLflDu2pcPqO/6dJ5CrUvVs7XKB1aqp6hnEX0W0I+lOQuGNURoK2oIpevRzCvslW5Rh3ZSQvv7nEP1vq182uM36xlpqZ6fTgOztmba5mRIsPz8FDFka/aAVA0Ea9DjUdPi0r59e63/Qc9FTZ8Lxs1QCC5cuFDUWiMrOrXgz6PLj64wDHpJaipXxwMFr6mTwIpktcAwiTJbzUxpJSqUyggL/RPyYXaxzd6XlbCfC8SvhIZWmquWIqtWrdJpY8U3enIwKEO0TajlDyU/YIHhBiYHMGmAXiZ+YIWPL9VDp6MLtS4feOABMXtuYAcdi5MOzl++0QtbtGiRrge1cFB7U9Pm8s033yRZEe0vDn/2n3zyiTz99NNaP4ReIIbUr7/+uu5l+Qtjtw+Wnz1MJNepILIiiSBRw2JIha44hApmk+xDLzsTCCeM99UbSNTiNbuTdQ19EBqKr9k4zJhB0CE8ZqzsXW88FNBzQMGKzyqCNWiYmDGBEh3xxtsEKn8keUPTxiwi6ibQZyLB1iXygvpQ0+ZSvHhxa2gcSR5RD2gXgfIXTvxod5hxxOcr3srqYOMLll+w8fnyRwHki4qL7NDTUStTdY6gZFSrg7XAwVse2zpAZwN9EKbWaUggpRGgAHJ5jeHtjKljc3bMO7voEakFaVq56u3G++gRwEyb0zosM3UMnfmCMGl4/uc0vCcP191BVwF9EWZ0lDJYMKOGGQ0Mx7BBFzZZg06BJrYEMMNpX4gZKHUMkWl8E2APyDcXV9tCaW3XBbk6s8wcCQQgQAEUAA6dSIAEokuA0/DR5cvYSYAEAhCgAAoAh04kQALRJUABFF2+jJ0ESCAAAQqgAHDoRAIkEF0CFEDR5cvYSYAEAhCgAAoAh04kQALRJUABFF2+jJ0ESCAAAQqgAHDoRAIkEF0CFEDR5cvYSYAEAhCgAAoAh04kQALRJUABFF2+jJ0ESCAAAQqgAHDoRAIkEF0CFEDR5cvYSYAEAhCgAAoAh04kQALRJUABFF2+jJ0ESCAAAQqgAHDoRAIkEF0CFEDR5cvYSYAEAhCgAAoAh04kQALRJUABFF2+jJ0ESCAAAQqgAHDoRAIkEF0CFEDR5cvYSYAEAhCgAAoAh04kQALRJUABFF2+jJ0ESCAAAQqgAHDoRAIkEF0CFEDR5cvYSYAEAhCgAAoAh04kQALRJUABFF2+jJ0ESCAAAQqgAHDoRAIkEF0CFEDR5cvYSYAEAhBIG8CNTiSQbASGDBkiW7ZsiSi+a9euyaRJkyRbtmwRxcPA7iGQylDGPdlhTq5XAqlSpZJBgwYJ/odrli1bJo8//rh07Ngx3CgYzmUE2ANyWYVcr9mB4KlXr56kSZMm7CJu3rw57LAM6E4C1AG5s16YKxJICAIUQAlRzSwkCbiTAAWQO+uFuSKBhCBAAZQQ1cxCkoA7CVAAubNemCsSSAgCFEAJUc0sJAm4kwAFkDvrhbkigYQgQAGUENXMQpKAOwlwIaJXvcyYMUN69erlZZv09vjx4zJhwgRp2bJlUkfakAAJBEWAAsgL0/333y/VqlXzsk16+9BDD0nBggWTOtCGBEggaAIUQF6oMmfOLPg5mfTp00u6dOmcvNGdBEggAAHqgALAoRMJkEB0CTgKoNWrV8vzzz8v3333XXRzwthJgAQSjoCjAMqePbt89dVXUqlSJf0bMWKEQAFLQwIkQAKREnAUQBUqVJAdO3bIxo0bpXbt2oKNpQoUKCBQws6ZM0euXr0aaR4YngRIIEEJOAogk8sdd9who0aNksOHD8vs2bMlV65c0q5dO8mfP7/06NFDdu7caXrlfxIgARIIikDQAsiM7cCBA3przW+//VbOnTsnxYoVk/Xr10vZsmVlwIABpreY/ceGjhgSnjp1KmZpMiESIIHkIRCUADpx4oSMHj1aatSoISVKlNDX2N1u27ZtWvh88803Mn36dBk8eLBAMEXbHDp0SF588UUpUqSI3HDDDZInTx7dI8NewRUrVpQXXnhBfv/992hng/GTAAlESMBxHdCqVav0VppIp0mTJvL5559Lo0aNJG1az6BYwAdz9OhR/T9af/bv3y+1atXSewu3aNFC98By5syp79EL2rt3r8ycOVNmzZol2EO4ePHi0coK4yUBEoiQgKcU8RFZpkyZ5I033pBWrVpJ7ty5ffj4nxUW5h05ckTy5s3r109yOAwbNkz3fJYuXSpI05cZOnSoFpIfffSRDBw40JcX2pEACbiAgOMQDMrn7t27y5IlS2TPnj1Wlrt06eKheEaPKNrCB4lv3bpV2rRp41f4wA9WKENBvmjRItzSkAAJuJSAowBCvhs0aKAfaPRwYKD4xcLE8uXLC9YFxdLUrFlT1qxZ45jk8uXL9XIBR4/0QAIkEDcCjkOwX375RVauXKkVzqVKldIZxRErEAKYln/55ZcFvSEog2NhcC4UhBB0TRgWQseDJQGpU6fWM2H79u2TKVOmyMKFCwXDNBoSIAH3EnAUQFDkYhhmCh97UVq3bq2HZ5iax+xYLAxWZH///ffSqVMnadu2rfz1119JksUM3eLFi6VOnTpJ3Jws0LObN2+ekzf59ddf5dixY47+6IEESMA/AUcBVLp0admwYYMcPHhQChUq5BHT/Pnz9UFzWBkdSwNhB8H4xx9/CIQfej3nz5+Xy5cv6x5RlSpVwj4ADwINRwA7GR4o60SI7iTgTMDxaGY81CVLltQP9iuvvKJ7QrDDpxlYi3PXXXfJp59+6pxSMvl466235MyZM/Laa69ZMb7++ut6tuvKlSvaDsOyMWPGyH333Wf5Se4LrIl6++23pXr16skd9XUZH4bIGLZHcjLqs88+q9tdxowZw2Z06dIlrc+cOHFi2HEwYPIRcOwBZciQQdauXSuNGzeWe++91yPl5s2b6wfdwzLKNxh+2T+GRUPq27evzhv0Q1idDYGIb9WQbwzZaK4PAqdPn9YvPaxDC9f89NNP8v7774cbnOGSmYCjAEJ6GHrhwYfeA9PgeIthaFa0aNFkzk7o0X3wwQe6F2JXOOPbtNtvv13P0E2aNCn0SBnCtQTQk4qkB4S2i0kUGncQCEoAmVnFFqRu24YUw7GuXbuaWbT+d+zYkW86iwYvSMCdBIISQBjKYL0PekBQ/HqbTZs2eVtF9R7jeGwDggWHTZs2FXwb5m02b94sN910k7c170mABFxEwFEAYfarYcOGgg89oXjNmjVrXLOP7vOKFSvkxhtvlNtuu02wYRoEJL4Lq1y5shaS2LPo448/lnfffTeueWXiJEACgQk4CiBMd2PcDR1Qjhw5AscWA1coEKHjgS5qy5Yt+j8+A9m9e7cWQAsWLJCxY8fqYVmHDh1ikCMmQQIkEC4BRwGE9S7Q+7hB+KCQWHFtbg/bTn3vZZo///xTXz7wwAN6xs5tuiozn/xPAiTwNwHHb8Hq1q2rP0Ldvn3736FceGVuD4IdGil8XFhBzBIJ+CDg2APCOiCsr8FnDY899ph+uL0Xk/Xp08dH1LQiARIggcAEHAUQvo3CccUwn3zyic/YKIB8YqElCZCAAwFHAYStOM6ePesQDZ1JgARIIHQCjjoge5QXLlzQs2HYb9n87sruzmsSIAESCIWAYw8IkWEBIqa+sc8yDE7BmDp1qt4XetCgQYJtW68Xg0WO+ObIyWBBpjnz5uSX7iRAAr4JOAogPGgPPvigftjw9Xe/fv10THfffbdgnQ0+/ryePu7Dpvs9e/b0Tctmiw9id+3apTfIt1nzkgRIIAQCjgIIH3niU4eff/5Zr4Z+9dVXdfSPPPKIXhWNTcGwVuh6+cAPM334ORmsCscHuTQkQALhE3DUAWFL1nLlymnh451M1apV5bffftMbgnm78Z4ESIAEnAg4CiBsuYGNpOx78JiRTps2TeuBYr0jopk+/5MACaRsAo5DsHvuuUcvPsTBg9CNYMtS9Iq++OIL/c0VFinGakP6lI2auScBEvAm4CiAsmTJInPmzNHbWELYwGAzehjsOjhy5Eh9zT8kQAIkECoBRwGECLHtBfb8wR476P2gxwO9UJkyZUJNj/5JgARIwCIQlACCb2zJAaUzfjQkQAIkkBwEHAXQunXr5KWXXgqYFjYIoyEBEiCBUAk4CqD06dNLvnz5POLF4sOdO3daK6Q9HHlzXRHYs2ePPnQy0i1OeI7addUskq0wjgII25z6OvcLDapbt276YMBkyw0jch2B1atXS/369eWZZ56JKG/NmjWLKDwDX58EHAWQv2Jj5XOvXr302xFH42C2jOb6JIBJB671uj7rNt6lclyIGCiDR48e1ccYc7uOQJToRgIk4I+AYw8I567jA027wdnpp06dEvR88D0U3452OrwmARIIloCjANqxY4f07t07SXyZM2fWm8NzIWISNLQgARIIkoCjAMInGIm0+diSJUsE2444GcwC7t+/Xx8L7eSX7iRAAr4JOAog38GuX9uyZcvq2T2nEmJ6OmfOnE7e6E4CJBCAgKMACmYhoj3+Dz/8UIoVK2a3SlHX0GcFo9PCTpA4nZWGBEggfAKOs2A4kDBjxoyyatUqfRZ7xYoVJXfu3ILTMlauXKk/0cBCRfNnns8VfpYYkgRIIFEIOPaAsL4HxyBjZ0RszWEazIQ9++yz8sMPP/hcqGj6438ScBsB7OWNjfQiMXgpZ8+ePZIoGFYRcBRAixcv1meu24UPyOFwwv79++u9glCZ3p9rkC4JuJEANtbDCxU7PERiTpw4oYXYzTffHEk0CR/WUQBlzZpVNmzYIDiKx3u185EjR/QQzNs+4akSgGsJ4DvG4sWL61NdIslky5Yt9ekpFECRUFS7bDgFr1evnly+fFnat2+v9T4QRMeOHZPZs2dLixYt5NFHH6Uy1gki3UmABHwScOwBZcuWTe8J/cADD+iFh/ZYIHzGjRtnt4r5NT6KRXcYQ0JOi8ccPxMkgYgIOAogxI6Zr927d8v27dv1+BmroCtUqBC3Y2lwTNCoUaNk+vTp+sgg84BADBeLFCki6LUNHDgwyZAxIlIMTAIkkOwEghJASDVdunRSsmRJrfPBOh/cx8Ng9XGtWrX0OWQYAiIv6Png63x8n7Z3716ZOXOmPsV12bJlerwfj3wyTRIgAWcCQQkgNx3NPGzYMN3LwbIAbJbmywwdOlQaNWokH330ke4J+fJDOxIggfgTcFRCm0cz42RUfCNlngOPo5nHjx+vz4yPZTEwhdqmTRu/wgd5Qe+sXbt2smjRolhmjWmRAAmESMBRAJlHM2NnvB49euiDCJEGjmaeMWOGzJ8/Xx/NHGK6YXuvWbOmVoo7RbB8+fKgPqlwiofuJEAC0SPgOAQL9mhmnKAaC4OzySCEsBlaq1attI4nV65cWjcFHRD2L5oyZYosXLhQr96ORZ6YBgmQQHgEHAWQ/WhmfANmN/E4mrlSpUry/fffS6dOnaRt27b6pFZ7nnCNWTCs4K5Tp463k+M9lNw4/8zJnDx5UrgTpBMlupNAYAKOAgifYOBEBDcdzVyiRAnBDBf0UwcOHNC9nqtXr0r+/Pl1XtEjCtdgmw30oJwMBBBW1dKQAAmET8BRAOEzC7cezQxlM4QRft7m0qVL2gofDYZi6tatK/g5mRo1akihQoWcvNGdBEggAAFHJfSZM2f0AsQ1a9bob8LQO4DyGVu1QjDF44tgTK9jaJghQwaBIEDevA10RRii0ZAACbiXgKMAWrBggeBhxpADxzLjunnz5nE7Fx5bpkKwFC5cWO9Vja+ba9euLe+++657KTNnJEACPgk4CqCbbrpJB3SLwhXfnjVo0EBwHPTgwYMFs3T9+vXT26hOnjzZZyFpSQIk4E4CjjogzDqh14NexsMPP6ynvb1XIPfs2TNmpcMslX1ohU8wsD0qNkjr2LGjXvuDWTAaEiAB9xNwFEBbtmyRuXPn6pL4OqIZDrEUQJjpwiJD7MZoN0OGDJGDBw/q4SG2j6UhARJwPwFHAdSwYUO5cOGCa0qC3ljr1q11b6dLly56t0Yzc9gQH/oprP/BVPztt99uOiXkfyxVGDNmjFbWhwsAkw0Q+jQkEA0CPgUQtrfAD7NMbjOPPfaY4Ls09HhwKkXlypWtLGJDfGzR8cwzz8ikSZMSXgC99NJLeugcyY6VWHGO9VY0JBANAj4FEE47feutt+Tw4cNWmvgi/vz583Gb/bIyoi4GDBigZ8CwRMDbQD81ceJELYTw8CSyueGGG/QWKpH0BHH6iZt6wIlcn9dj2X0KIF8FxZfwOIZn06ZNvpxjbofeWaD9eKtVqxbzPDFBEiCB0Ag4TsOHFh19kwAJkEDwBCiAgmdFnyRAAslMgAIomYEyOhIggeAJUAAFz4o+SYAEkpmAXyU0vrEqX768lRwOIcRsiN3OdNy2bZt5meL/T506Vbp27epYDswI/vjjj1K9enVHv/RAAiTgm4BPAYTtLZo0aeIRAidiJILBQkbsfeRk6tevL6VKlXLyRncSIIEABHwKoKZNmwp+iWiwdgY/J4NFjzgMkYYESCB8AtQBhc+OIUmABCIkQAEUIUAGJwESCJ8ABVD47BiSBEggQgIUQBECZHASIIHwCVAAhc+OIUmABCIkQAEUIUAGJwESCJ8ABVD47BiSBEggQgI+1wFFGCeDk8B1T+Cvv/6SXbt2iWEYEZW1TJkygn3NE9VQACVqzbPcERHAp0otW7YMuCeVUwK7d++W999/X28v7OT3enVP8QIIb6ATJ07oVck5c+a8LuoJ2+HipI+9e/dGVB77jpYRRcTASQhgFTyEBw7IDNdMmDBBsNFfJIcooCeGU2Dat28fbjbiGi5FCqBDhw7JqFGj9P7PuMYDC5M1a1YpUqSIrpCBAwdKJHshR1Irx44diyS4Puv+nXfe0WedRRLRwoULIwnOsFEmgI+4b7nlloiEGNp+586dKYCiXFdW9DgXrFatWnrc3KJFCylWrJig54Nx9KlTp3SvYebMmTJr1izBqRDFixe3wsbiYvbs2fLII4/oPIWbHsqBMnl/EBxqfGPHjg01CP3HmECk9YwDQ997770Y5zr5kktxPaBhw4bpXs7SpUvF+4BEE8vQoUOlUaNGgjPk0RMKxWDPa5ys4WQgCLFFibfBJu4wSD9cc/r0aUHvBb28SAwaJ46sxuGS4Zp9+/YJypQ3b95wo7DCoVeXOnX4E68492306NFy4MABK85QL3C4AnQvkbLFdiwoD3rc4RqoDtauXRsRE/SAfB3OEG6eYh0uldKhRKbGj3GO0fvByag4BTWQ+eSTT3QDWb9+fSBvSdzQLV60aFESe2+Lb7/9Vvr06ZPk4caYfPjw4d7eQ77HkUNo5JGYTJkyycWLFyOJQofF7gCRHs2D4fG5c+ciyku6dOnk6tWrEcWBwBia//777xHFkxxxIAMQyGgzkRjogCJ5yUSSdqRhU5wAwkMPHQvO/QpknnzySf1mwJCIhgRIwJ0EUtwQDCej1qxZU3DmV6tWrbSOB6eg4k0C3QmGDFOmTNFDGAzTaEiABNxLIMX1gIASC8A6deokK1as8Nl9RZe0b9++UrduXfeSD5Az6Cn69esnd955ZwBfsXGCoIeO4dZbb41NggFSwYm4GMoFOg8uQPBkddq4caOUK1dOMMyNp8GQdOvWrY4jgnjmMVDaKa4HhMJgy1jMcEEvAYUkej2oCJxhXrBgQX0ufKBCu93tt99+k7lz5+qjp+Od1507dwoEYqR6iuQox/Lly7XwKVu2bHJEF1Ec8+bN020uR44cEcUTaeDLly/rSRMnlUSk6UQrfIrsAUULhlvixSxNgwYNdE8v3nmaPHmy/Pe//3XFGxYTDzjx9qmnnoo3Fn1E+Zw5c6R06dJxzcvJkyd17xQzainRhD8nmhJLyzyTAAm4igAFkKuqg5khgcQiQAGUWPXN0pKAqwhQALmqOpgZEkgsAhRAiVXfLC0JuIoABZCrqoOZIYHEIkABlFj1zdKSgKsIUAC5qjqYGRJILAJciOjC+sYKb+yG6IbPH7A1yIULF/QK83ijwuZzGTNmjGivpeQqAz4LKVy4sN8tYZIrHad4rl27Jj/99JO4YXW4U159uVMA+aJCOxIggZgQ4BAsJpiZCAmQgC8CFEC+qNCOBEggJgQogGKCmYmQAAn4IkAB5IsK7UiABGJCgAIoJpiZCAmQgC8CFEC+qNCOBEggJgQogGKCmYmQAAn4IkAB5IsK7UiABGJCgAIoJpiZCAmQgC8CFEC+qNCOBEggJgQogGKC+X+JhHMIbTBh3HBiRbgYgymfr7jDDecrLjfahVO+YMIE4yeWPCiAokwbRwC/+OKLUrJkSf0RZbNmzQQnGTiZJUuWSNWqVfXHl3fddZc+ZtreePCB6AsvvKCPIkqbNq3+MHLIkCGCs8JTgsFpG//4xz/0uVo4/wwnbziZI0eOCPjhIEqcyd67d2/BB6r+zHPPPZcsZ9r7iz+57aPVVpBPp/aU3GUJOj7VqGmiSKBbt26GOsfMUOeYGatXrzbUGd5GxYoVDdVr8Zsq/KqTXg31ABmbNm0yXnvtNUOdz26os8KsME888YShzqQyXn/9dWP9+vVG//79DSWI9H/Lk0svVq5cqcszevRoQx2qZ3Tp0sXIkCGDvvaX5UuXLhmFChUy1LE8hjofzJg2bZpRqlQpQ52O6zOIEmhGqlSpjDx58vh0d6NltNpKMO0pXjwkXgknQrrfffedFiR2wfHjjz8a6u1gfPnll34R1K9f32jcuLGH+9NPP220aNFC26mTSnW8qgfg4eeRRx5JEQ9cmTJlkgiO8uXLG08++aRHeew377//vha4Bw8etKwXLFighZLqGVl2uDh//rxRtGhRQ51cmiJ4IM/RaiuI26k9wU+8DAVQFMkPHz5cv9mvXLnikQre3Hjb+TLqVFQtoPDW8mfUEM4YN26csWfPHg8vvXr1MtR+OYbaI8bD3k03ECAQwDNnzvTIljqK2lBHLnvY2W9q1aplqOO47VZ+rzt37qwF+MCBA1OMAIpWWwmmPfkFGQMH6oCCHqyG7vGXX36R3Llzixo+eQTGEdI4c92XwVHTMEpIySuvvCLVq1eX+++/X7766ivLe86cOUX1iES95S07KKLVsESfJ6+Gb5a92y527dqls1SgQAGPrIHJ8ePH/R4BDS4VKlQQJbikSZMmmsvQoUMFG3LZjRLcMnXqVBk7dqzd2vXX0WorwbSneMJxb0uNJ5VkSlsNBXzu3ofzxP0JoMOHD+vUcfzwhAkT5I477hClJ9FCCOeR+zMDBgzQCtl///vf/ry4wv7cuXM6H1Ak2w2YQJj4UtCrF7FAAY3yK92XVkKnSZNGVK9J2rdvb0UD3h06dJD//Oc/rtjB0cpYEBfRaivhtqcgspwsXiiAkgWj70jwkPjqjSjlqGDbVV/GfEBPnTqlt2V99913Zd++faL0GaKGWL6CyLBhwwS9gcGDB+uegU9PLrHEjB2MNxfz3heXy5cva15Lly7VwhgzaGvWrBGleJePP/5YtmzZouPErCB6hegdpjQTrbYSTnuKJTsKoCjSzpcvn2BPZW+jlMiSNWtWb2t9r2Zt9H81u2MN3TCEUwpmwfDFOz70fPr06SNK3yF9+/b1GaebLJWeR2fHuxzm/Y033pgku9gHGvY1a9b02Cf78ccf1343btwoamZMxo8fr3tAalZQ1q1bJ7/++qtcvXpVXytdSJJ43WQRrbYSanuKNZP/vY5inWqCpIeH7cSJE1qvYb7hUXQMv5RS1ScF6EJgihcv7uGODdBh7DoPCB+s/RkxYoR0797dw79bb0wB5D0ExT10W/4EM7gUK1bMo1gFCxbUPSkwUcsVMKGih2gentRNjRo15I033tDrhrzd3HIfrbYSSnuKC4sYKLoTNglMrapKNVasWGExUMMpbacUpZad/QIzZqoxGpjRspvmzZsb6gG0rEaOHKnXuXz44YeWXUq4wPqn0qVLG127dvXIrlqMaDz88MMedvYbzIApoWyoHo1l/dlnn2mWmzdvNpSgN7Zv3+7xe/bZZw2la9J2cHeziVZbCbY9xYsNp+GjTL5OnTpGlSpVDHXMjnHs2DGjUaNGhnojeyxEVEMo4+2337ZygsWFWFQIIXX27FljzJgxRqZMmQylYNZ+lGLRyJIli6FWShtTpkxJ8rM/pFakLrpQei0jc+bMxvz5842LFy/qsmMhojrqxsolhItSKBtYgAijjp4xlJ7E6Nixo+aIhYZY0ImFif7Km5Km4VHGaLQVxOvUnuAnXoYCKMrk9+/fb6ipdP2mTpcunV4Uhje13dxyyy1GgwYNLCs1pDDUFLxe04PVvNmzZzfsiw7R+0HPyt8PQsvNBgJDDRm1kEX5sDBx0qRJHllGDxDlU0pUyx5ro8AKYSCg69ata6ipe8vd+yKlCaBotBUwcWpP3txiec9zwVQrj4XBGhfMdEDPEayBbgMzYPjuCWGvN4PZLdUrFCVUQioalMvQFfnTF4UUmQs9R6utuLE9UQC5sAEySySQKAQ4DZ8oNc1ykoALCVAAubBSmCUSSBQCFECJUtMsJwm4kAAFkAsrhVkigUQhQAGUKDXNcpKACwlQALmwUpglEkgUAhRAiVLTLCcJuJAABZALK4VZIoFEIUABlCg1zXKSgAsJUAC5sFKYJRJIFAIUQIlS0ywnCbiQAAWQCyuFWSKBRCFAAZQoNc1ykoALCVAAubBSmCUSSBQCFECJUtMsJwm4kAAFkAsrhVkigUQhQAGUKDXNcpKACwlQALmwUpglEkgUAhRAiVLTLCcJuJAABZALK4VZIoFEIUABlCg1zXKSgAsJUAC5sFKYJRJIFAIUQIlS0ywnCbiQAAWQCyuFWSKBRCFAAZQoNc1ykoALCVAAubBSUmKW/vrrL3nvvfcExy0Ha7788ktR57zLgQMH/AZ5+umnpUqVKn7d/TnMnj1bx33y5EntJdx4/MVP++QhkDZ5omEsiU7gs88+ky5dukibNm2SFcVdd90lBQoUiDjO5Ion4owwAg8CFEAeOHgTLgH0gKJh2rZtmyzRJlc8yZIZRmIR4BDMQpHYF9u2bZP77rtPcubMKSVLlpS+ffvK1atXLSjnzp2T9u3by80336z91K1bV9avX6/dP//8c+nfv7++vvvuu+Xjjz+2wgVzsWXLFqlevbpkz55d7r33XkFeTDNkyBB54oknzFupVauWIL0aNWpIiRIlBMM4mAULFkjDhg0lV65c0rRpUzl69KgVBhfe8Vy4cEH32IoWLSq5c+eWhx56KOBQ0CMy3iQbAQqgZEOZciPauXOn3HnnnQJ9yZtvvik9e/aUcePGSbt27axCdevWTZYtWyYDBgzQuh441KlTR4cpU6aMFl6w69Spk1SuXBmXQZvHH39cmjRpIpMmTdJCr2bNmnLo0CEdfv/+/bJjxw4rLggrDPXSpEkjt956q+TLl0++++47ad68ueTNm1c+/PBDLSSff/55Kwwu7PEYhiH16tWTGTNmSKtWrXR5UPaqVavK6dOnPcLxJsoEVGXQJDgB9fAaqudjXLp0ySKhHk5DNT1DPfDarnDhwobqFVnuSkAYSt9jqN6KtpsyZYr2//vvv1t+nC4WLlyowyjhZnk9f/68kSNHDqNXr17armPHjsbtt99uuWfKlMmoVKmSce3aNctOCRND9Yyse1yoXpCO+8SJE9reHs/06dO12/z5860wqkdkIO5+/fpZdryIPgHqgKIs4FNC9CtXrpTatWvL9u3brezmyZNHUqdOLWvXrhX1wOuZqOHDh8vFixf1EAdDocmTJ1v+I7lo0KCBFTxLliyC+2+++cay877AMA95M83WrVvl5ZdfNm/1/3/+858yb948DzvzZtWqVZItWzY99Nq8ebNprXtua9asse55EX0CFEDRZ+zqFCBQjh8/LnPnztU/78xi6AIzfvx4eeqpp+Sdd96RESNGaF1L165d5dVXX/UQBt7hg7mHQLEbDKvWrVtnt/K4LlSokHV/6tQpUb0cPeyyLNVFoJmzffv2ydmzZ6VatWr2IPq6SJEiSexoET0CFEDRY5siYs6YMaNkyJBBOnfuLIMHD06S53Tp0mk7NSySWbNmCR54NXSSadOmyaBBgwT2PXr0SBIuFAs1nPLwDj0MlN3+TNq0fzdbKK4zZ86cRHcDJbM/gzAQNFB2Yx2S3Xjf2914nfwE/u7HJn/cjDEFEMADV7p0ad37UToQMX9HjhwRDGOg9MXiQiiKMaTBLFnr1q3liy++kGLFisnGjRt1Kc0HN5zp+A0bNlikEP7rr7+W8uXLW3aBLjAUq1ixoqxevdrDW6AeVLly5QS9ICi3zfJCEHfv3l0++OADj3h4E10CFEDR5ZsiYseU+969ewVDqt27dwtmxTp06KCvMaOFHlL69Om1ngW6GaVo1sIIDzF0QTDQ3cBgBfLBgwf1dbB/kO4PP/wgSgEtSvmshUPv3r2DDS4vvPCC7p1hBgzLBUaPHq2Hif4iwEwdem4QOIsXL9YzeQMHDtQzaJiBo4khgejruZlCSiAwZswYPfukmp6hegNG48aNjU2bNllZV7ogo1mzZoYavugZJMwY9enTx5qNUsMmPTuF8EqgWOECXZizYKNGjTKUkNPxqql0wz47ZZ+9QlxIVynDk0Q7cuRII3/+/DoOtRbIGDp0qL72NQuGwCgbZtOQX9V70zNtY8eOTRIvLaJLIBWij6G8Y1IuJoCmgN4LFuZhSOLLQF+Db7fUtLxP5fOZM2d0b8iup/EVj7fdH3/8IYcPH9bxmsM5bz9O98g/8gYltX2WLFA46JuuXLkSUOcUKDzdIiNAARQZP4YmARKIgMDf0wkRRMKgJGAngM8e1MJEu1WSa0yBT5w4MYk9LRKLAHtAiVXfMSkthlLmNhj+EsTUOWbRaBKbAAVQYtc/S08CcSXAafi44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBCiAErv+WXoSiCsBCqC44mfiJJDYBP4PzmviTtE2pbEAAAAASUVORK5CYII=" /><!-- --></p>
+<p>We can compare the results with doing the same imputation procedure
+from the raw BISG probabilities. The BIRDiE imputations are much closer
+to the true value.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>est_bisg <span class="ot">=</span> <span class="fu">simulate</span>(r_probs, <span class="dv">200</span>) <span class="sc">|&gt;</span> <span class="co"># simulate() works on BISG objects too</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>    <span class="fu">apply</span>(<span class="dv">2</span>, calc_bh_turn) </span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>    <span class="at">actual =</span> <span class="fu">with</span>(pseudo_vf, <span class="fu">mean</span>((turnout <span class="sc">==</span> <span class="st">&quot;yes&quot;</span>)[race <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;black&quot;</span>, <span class="st">&quot;hisp&quot;</span>)])),</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>    <span class="at">est_birdie =</span> <span class="fu">mean</span>(est_birdie),</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>    <span class="at">est_bisg =</span> <span class="fu">mean</span>(est_bisg),</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>)</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt;   actual est_birdie est_bisg</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; 1  0.635      0.639    0.664</span></span></code></pre></div>
+</div>
+<div id="generating-standard-errors" class="section level3">
+<h3>Generating standard errors</h3>
+<p>One drawback of the computationally efficient EM algorithm that
+<code>birdie()</code> uses for model fitting is the lack of uncertainty
+quantification. There are two approaches to generating standard errors
+for BIRDiE models, bootstrapping and Gibbs sampling, which are discussed
+below. However, for most datasets, <strong>non-sampling error in Census
+data and violations of model assumptions will cause much more bias than
+sampling variance</strong>.</p>
+<p>Gibbs sampling is preferred as it produces posterior draws from the
+full Bayesian model, but is not available for the mixed-effects model.
+Calling <code>simulate()</code> to generate multiple imputations after
+Gibbs sampling will produce imputations that account for uncertainty in
+the model parameters, not just the missing data. To use the Gibbs
+sampler for inference, provide <code>algorithm=&quot;gibbs&quot;</code> to
+<code>birdie()</code>. The <code>iter</code> parameter controls the
+number of bootstrap replicates. Posterior variance estimates are
+accessible with <code>$se</code> or using the <code>vcov()</code>
+generic, and will be plotted with <code>plot()</code>. The multiple
+imputation approach discussed above can also be used to understand
+uncertainty in other quantities of interest.</p>
+<p>To bootstrap, simply set <code>algorithm=&quot;em_boot&quot;</code> in
+<code>birdie()</code>. Bootstrapping is also not yet available for the
+mixed-effects model. The <code>iter</code> parameter controls the number
+of bootstrap replicates. The standard errors are accessible with
+<code>$se</code> or using the <code>vcov()</code> generic, and will be
+plotted with <code>plot()</code>.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>fit_boot <span class="ot">=</span> <span class="fu">birdie</span>(r_probs, turnout <span class="sc">~</span> <span class="dv">1</span>, <span class="at">data=</span>pseudo_vf, <span class="at">algorithm=</span><span class="st">&quot;em_boot&quot;</span>, <span class="at">iter=</span><span class="dv">200</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt; Using weakly informative empirical Bayes prior for Pr(Y | R)</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; This message is displayed once every 8 hours.</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>fit_boot<span class="sc">$</span>se</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;           white       black       hisp      asian       aian       other</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; no  0.007348451 0.009499617 0.03389664 0.05361096 0.03759715 0.008572593</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; yes 0.007348451 0.009499617 0.03389664 0.05361096 0.03759715 0.008572593</span></span></code></pre></div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
